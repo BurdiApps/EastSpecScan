@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>EastSpecScan</title>
+
+    <link rel="icon"
+          type="image/png"
+          href="assets/eastspecscan-icon.png">
+
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="brand">
+        <img
+            src="assets/eastspecscan-icon.png"
+            alt="EastSpecScan logo"
+            class="logo"
+        >
+
+        <div>
+            <h1>EastSpecScan</h1>
+            <small>DEVICE INSPECTION SYSTEM</small>
+        </div>
+    </div>
+
+    <div class="pixel-pattern" aria-hidden="true">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+    </div>
+
+    <span class="system-label">LOCAL v0.1</span>
+
+</header>
+
+<main>
+
+    <!-- HOME PAGE -->
+
+    <section id="home" class="page">
+
+        <div class="home-content">
+
+            <p class="eyebrow">
+                EAST BAKERSFIELD HIGH SCHOOL
+            </p>
+
+            <h2>Inspection Control Center</h2>
+
+            <p class="description">
+                Scan, review, and manage device inspections.
+            </p>
+
+            <div class="menu">
+
+                <button type="button" data-page="scan">
+                    <span>▣</span>
+                    SCAN INSPECTION
+                    <span>→</span>
+                </button>
+
+                <button type="button" data-page="records">
+                    <span>▤</span>
+                    INSPECTION RECORDS
+                    <span>→</span>
+                </button>
+
+                <button type="button" data-page="settings">
+                    <span>⚙</span>
+                    SETTINGS
+                    <span>→</span>
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- SCAN PAGE -->
+
+    <section id="scan" class="page" hidden>
+
+        <button type="button"
+                class="back-button"
+                data-page="home">
+            ← BACK TO HOME
+        </button>
+
+        <h2>Scan Inspection</h2>
+
+        <p class="description">
+            Capture an inspection, recognize checkbox
+            selections, and review the results.
+        </p>
+
+        <div class="workspace">
+
+            <!-- LEFT COLUMN -->
+
+            <div>
+
+                <section class="panel">
+
+                    <h3>01 / Capture Inspection</h3>
+
+                    <label for="cameraSelect">
+                        Camera Source
+                    </label>
+
+                    <select id="cameraSelect">
+                        <option value="">
+                            Default Camera
+                        </option>
+                    </select>
+
+                    <div class="button-row">
+
+                        <button id="startCamera"
+                                type="button"
+                                class="primary">
+                            OPEN HOVERCAM
+                        </button>
+
+                        <button id="captureImage"
+                                type="button"
+                                disabled>
+                            CAPTURE
+                        </button>
+
+                        <button id="stopCamera"
+                                type="button"
+                                disabled>
+                            STOP
+                        </button>
+
+                    </div>
+
+                    <div class="camera-container">
+
+                        <video
+                            id="cameraPreview"
+                            autoplay
+                            playsinline
+                            muted
+                        ></video>
+
+                    </div>
+
+                    <canvas
+                        id="captureCanvas"
+                        hidden>
+                    </canvas>
+
+                    <label for="inspectionFile">
+                        Upload Existing Image
+                    </label>
+
+                    <input
+                        id="inspectionFile"
+                        type="file"
+                        accept="image/png,image/jpeg"
+                    >
+
+                </section>
+
+
+                <section class="panel">
+
+                    <h3>02 / Select Inspection Table</h3>
+
+                    <p class="description">
+                        Drag a rectangle around the D01–D10
+                        checklist, including the column headings.
+                    </p>
+
+                    <div id="imageStage"
+                         class="image-stage">
+
+                        <img
+                            id="sourceImage"
+                            alt="Inspection image"
+                        >
+
+                        <div id="selection" hidden></div>
+
+                    </div>
+
+                    <div class="button-row">
+
+                        <button id="cropButton"
+                                type="button"
+                                disabled>
+                            CROP SELECTION
+                        </button>
+
+                        <button id="fullImageButton"
+                                type="button"
+                                disabled>
+                            USE FULL IMAGE
+                        </button>
+
+                    </div>
+
+                    <img
+                        id="cropPreview"
+                        alt="Cropped inspection table"
+                        hidden
+                    >
+
+                </section>
+
+            </div>
+
+
+            <!-- RIGHT COLUMN -->
+
+            <div>
+
+                <section class="panel">
+
+                    <h3>03 / Checkbox Detection</h3>
+
+                    <p class="description">
+                        Adjust checkbox positions if necessary.
+                        Values are percentages of the cropped image.
+                    </p>
+
+                    <div class="settings-grid">
+
+                        <label>
+                            First Row Y %
+                            <input id="firstY"
+                                   type="number"
+                                   value="14"
+                                   min="0"
+                                   max="100">
+                        </label>
+
+                        <label>
+                            Last Row Y %
+                            <input id="lastY"
+                                   type="number"
+                                   value="94"
+                                   min="0"
+                                   max="100">
+                        </label>
+
+                        <label>
+                            OK Column X %
+                            <input id="okX"
+                                   type="number"
+                                   value="83"
+                                   min="0"
+                                   max="100">
+                        </label>
+
+                        <label>
+                            ATT Column X %
+                            <input id="attX"
+                                   type="number"
+                                   value="90"
+                                   min="0"
+                                   max="100">
+                        </label>
+
+                        <label>
+                            N/A Column X %
+                            <input id="naX"
+                                   type="number"
+                                   value="97"
+                                   min="0"
+                                   max="100">
+                        </label>
+
+                    </div>
+
+                    <div class="button-row">
+
+                        <button id="analyzeButton"
+                                type="button"
+                                class="danger"
+                                disabled>
+                            DETECT D01–D10
+                        </button>
+
+                        <button id="clearButton"
+                                type="button">
+                            CLEAR RESULTS
+                        </button>
+
+                    </div>
+
+                    <div class="table-container">
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Detected</th>
+                                    <th>Verified</th>
+                                    <th>Correction</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="resultsTable"></tbody>
+                        </table>
+
+                    </div>
+
+                    <p class="description">
+                        If OK was crossed out and ATT was checked,
+                        use the Void OK correction.
+                    </p>
+
+                </section>
+
+
+                <section class="panel">
+
+                    <h3>04 / Export Inspection</h3>
+
+                    <label for="assetNumber">
+                        Asset Number
+                    </label>
+
+                    <input
+                        id="assetNumber"
+                        type="text"
+                        maxlength="60"
+                        placeholder="Enter asset number"
+                    >
+
+                    <label for="inspectionDate">
+                        Inspection Date
+                    </label>
+
+                    <input
+                        id="inspectionDate"
+                        type="date"
+                    >
+
+                    <div class="button-row">
+
+                        <button id="exportButton"
+                                type="button"
+                                class="primary"
+                                disabled>
+                            EXPORT CSV
+                        </button>
+
+                    </div>
+
+                    <p class="description">
+                        Verify all results before exporting.
+                        Your original Excel workbook is not modified.
+                    </p>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- RECORDS PAGE -->
+
+    <section id="records" class="page" hidden>
+
+        <button type="button"
+                class="back-button"
+                data-page="home">
+            ← BACK TO HOME
+        </button>
+
+        <h2>Inspection Records</h2>
+
+        <div class="panel">
+
+            <h3>Inspection History</h3>
+
+            <p class="description">
+                Workbook integration is planned for
+                a future version.
+            </p>
+
+            <p>
+                For now, exported inspection CSV files
+                can be imported into Excel.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- SETTINGS PAGE -->
+
+    <section id="settings" class="page" hidden>
+
+        <button type="button"
+                class="back-button"
+                data-page="home">
+            ← BACK TO HOME
+        </button>
+
+        <h2>Settings</h2>
+
+        <div class="panel">
+
+            <h3>Application Information</h3>
+
+            <p><strong>Application:</strong> EastSpecScan</p>
+            <p><strong>Version:</strong> 0.6</p>
+            <p><strong>Processing:</strong> Local Browser</p>
+
+            <h3>Scanner Configuration</h3>
+
+            <p class="description">
+                Checkbox calibration settings are available
+                on the Scan Inspection page.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- STATUS PANEL -->
+
+    <div class="status-panel">
+
+        <strong>SYSTEM STATUS</strong>
+
+        <p id="scanMessage"
+           role="status"
+           aria-live="polite">
+            SYSTEM READY
+        </p>
+
+    </div>
+
+</main>
+
+<footer>
+    <span>EASTSPECSCAN // v0.1</span>
+    <span>DEVICE INSPECTION SYSTEM</span>
+</footer>
+
+</body>
+</html>
